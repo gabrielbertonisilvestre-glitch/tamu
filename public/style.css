@@ -305,3 +305,10 @@ input:focus { border-color: var(--orange); }
   .hint { font-size: .75rem; padding: 3px 10px; }
   .seat-name { max-width: 70px; }
 }
+
+/* som */
+.sound-btn { position: fixed; top: 8px; right: 10px; z-index: 50; }
+.sound-btn.off { opacity: .7; }
+.hud-right { margin-right: 48px; }
+.vol-row { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+.vol-row input { flex: 1; accent-color: var(--orange); padding: 0; border: 0; }

@@ -220,6 +220,7 @@
     <div id="ov-menu" class="overlay hidden">
       <div class="panel">
         <h2>Menu</h2>
+        <label class="vol-row">🔈 Volume <input id="in-volume" type="range" min="0" max="100" step="5" /></label>
         <button id="btn-rules" class="btn ghost full">Regras rápidas</button>
         <button id="btn-share-game" class="btn ghost full">Copiar link da sala</button>
         <button id="btn-quit" class="btn full danger">Sair da partida</button>
@@ -257,10 +258,12 @@
     </div>
   </section>
 
+  <button id="btn-sound" class="icon-btn sound-btn" title="Som">🔊</button>
   <div id="toasts" class="toasts"></div>
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
+<script src="sound.js"></script>
 <script src="characters.js"></script>
 <script src="app.js"></script>
 </body>

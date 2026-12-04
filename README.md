@@ -1,4 +1,4 @@
-# TAMU — Corta Essa! (v0.3)
+# TAMU — Corta Essa! (v0.4)
 
 Jogo de cartas online para 2 a 6 jogadores, no navegador. Não precisa de conta: o jogador só coloca o nome.
 
@@ -58,6 +58,12 @@ test/simulate.js  partidas automáticas
 | Extrato da rodada | 17 s | Começa a próxima rodada |
 
 Ritmo **Rápido** = tempos × 0,7 · **Tranquilo** = × 1,5. A janela de corte e as animações não mudam.
+
+## Novidades da v0.4
+
+- Sons em estilo arcade gerados na ElevenLabs (plano com licença comercial), em `public/sfx/`. O sistema de som fica em `public/sound.js`.
+- Sons no jogo: clique, sua vez, sacar carta, troca, poder, corte certo, corte errado, grito de TAMU, fim de rodada e vitória. A abertura da janela de corte ficou sem som de propósito.
+- Botão 🔊/🔇 no canto superior direito e controle de volume no menu, salvos no navegador. Ações suas tocam mais alto que as dos outros.
 
 ## Novidades da v0.3
 

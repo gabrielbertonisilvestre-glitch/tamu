@@ -1,6 +1,6 @@
 {
   "name": "tamu",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "TAMU — Corta Essa! Jogo de cartas online multiplayer",
   "main": "server/index.js",
   "scripts": {

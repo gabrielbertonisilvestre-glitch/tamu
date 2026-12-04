@@ -200,6 +200,41 @@
     show('scr-home');
   }
 
+  // ---------- SOM ----------
+  const snd = (name, vol) => window.TamuSound && window.TamuSound.play(name, vol);
+  function playTransitionSounds(prev, st) {
+    if (!prev || st.phase === 'lobby') return;
+    const me = st.me;
+    const changed = (k) => !prev || prev.phase !== k;
+    if (st.phase === 'draw' && st.current === me && !(prev.phase === 'draw' && prev.current === me)) snd('yourTurn', 1);
+    if (st.phase === 'decide' && (prev.phase !== 'decide' || prev.current !== st.current)) snd('draw', st.current === me ? 0.9 : 0.4);
+    const swapNow = JSON.stringify((st.highlights || []).filter((h) => h.kind === 'swap'));
+    const swapBefore = JSON.stringify((prev.highlights || []).filter((h) => h.kind === 'swap'));
+    if (swapNow !== '[]' && swapNow !== swapBefore) {
+      const involvesMe = st.highlights.some((h) => h.pid === me);
+      snd('swap', involvesMe ? 1 : 0.5);
+    }
+    if (st.phase === 'power' && st.power && !prev.power) snd('power', st.power.actorId === me ? 1 : 0.55);
+    if (st.phase === 'roundEnd' && changed('roundEnd')) snd('roundEnd', 0.9);
+    if (st.phase === 'matchEnd' && changed('matchEnd') && st.final) snd(st.final.winners.includes(me) && !st.final.tie ? 'victory' : 'roundEnd', 1);
+  }
+  // clique em qualquer botão ou carta jogável
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('button, .card.clickable, .card.cut-ready, .seg button, .char-btn');
+    if (el && el.id !== 'btn-tamu') snd('click', 0.6);
+  }, true);
+  function renderSoundBtn() {
+    const on = window.TamuSound ? window.TamuSound.on : false;
+    $('#btn-sound').textContent = on ? '🔊' : '🔇';
+    $('#btn-sound').classList.toggle('off', !on);
+    $('#btn-sound').title = on ? 'Som ligado (clique para silenciar)' : 'Som desligado';
+  }
+  $('#btn-sound').onclick = () => { window.TamuSound.setOn(!window.TamuSound.on); renderSoundBtn(); };
+  $('#in-volume').value = Math.round((window.TamuSound ? window.TamuSound.volume : 0.8) * 100);
+  $('#in-volume').oninput = (e) => { window.TamuSound.setVolume(e.target.value / 100); if (!window.TamuSound.on) { window.TamuSound.setOn(true); renderSoundBtn(); } };
+  $('#in-volume').onchange = () => snd('click', 1);
+  renderSoundBtn();
+
   // ---------- conexão e reconexão ----------
   socket.on('connect', async () => {
     const sess = store.get('session');
@@ -213,6 +248,10 @@
   socket.on('disconnect', () => toast('Conexão perdida… tentando voltar.', true));
   socket.on('toast', (m) => toast(m));
   socket.on('fx', (f) => {
+    const mine = S && f.pid === S.me;
+    if (f.kind === 'cut') snd('cut', mine ? 1 : 0.7);
+    if (f.kind === 'wrongCut') snd('wrongCut', mine ? 1 : 0.7);
+    if (f.kind === 'tamu') snd('tamu', 1);
     const text = f.kind === 'tamu' ? 'TAMU!' : f.kind === 'cut' ? 'CORTOU!' : f.kind === 'wrongCut' ? 'ERROU!' : '';
     if (!text) return;
     const p = document.createElement('div');
@@ -223,6 +262,7 @@
   });
   socket.on('state', (st) => {
     clockOffset = st.serverNow - Date.now();
+    playTransitionSounds(S, st);
     S = st;
     if (st.phase === 'lobby') { renderLobby(); show('scr-lobby'); }
     else { show('scr-game'); renderGame(); }
