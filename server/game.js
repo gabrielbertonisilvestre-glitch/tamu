@@ -12,18 +12,18 @@ const Bot = require('./bot');
 
 // Tempos base (ms) — regras de tempo definidas para o Tamu
 const BASE = {
-  peek: 8000,       // espiar as 2 cartas de baixo
-  firstDraw: 3500,  // animação do sorteio de quem começa
-  draw: 10000,      // fase 1 do turno: comprar (ou pedir TAMU)
-  decide: 15000,    // fase 2 do turno: trocar ou descartar
-  pick: 8000,       // escolher a carta-alvo de um poder
-  jqPick: 10000,    // J/Q: escolher as duas cartas da troca às cegas
-  view: 3000,       // ver a carta revelada
-  kDecide: 8000,    // K preto: 3s vendo + 5s para decidir a troca
-  cut: 3000,        // janela de corte (sempre fixa)
-  cutAnim: 1500,    // animação de corte errado
-  swapAnim: 1000,   // animação de corte certo / troca
-  roundEnd: 15000,  // extrato de pontos
+  peek: 10000,      // espiar as 2 cartas de baixo
+  firstDraw: 5500,  // animação do sorteio de quem começa
+  draw: 12000,      // fase 1 do turno: comprar (ou pedir TAMU)
+  decide: 17000,    // fase 2 do turno: trocar ou descartar
+  pick: 10000,      // escolher a carta-alvo de um poder
+  jqPick: 12000,    // J/Q: escolher as duas cartas da troca às cegas
+  view: 5000,       // ver a carta revelada
+  kDecide: 10000,   // K preto: ver + decidir a troca
+  cut: 5000,        // janela de corte (sempre fixa)
+  cutAnim: 3500,    // animação de corte errado
+  swapAnim: 3000,   // animação de corte certo / troca entre jogadores
+  roundEnd: 17000,  // extrato de pontos
 };
 const FIXED = new Set(['cut', 'cutAnim', 'swapAnim', 'firstDraw']); // não mudam com o ritmo
 const PACE = { rapido: 0.7, normal: 1, tranquilo: 1.5 };
@@ -32,7 +32,8 @@ const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 6;
 
 const AVATAR_COLORS = ['#e63946', '#f4a261', '#2a9d8f', '#457b9d', '#8338ec', '#ff006e', '#ffbe0b', '#3a86ff'];
-const AVATAR_FACES = ['😀', '😎', '🤠', '🤓', '🥳', '😺', '🤖', '👑', '🦊', '🐸'];
+// personagens selecionáveis (desenhos em public/characters.js)
+const AVATAR_CHARS = ['tartaruga', 'tartaruga-f', 'lua', 'dragoa', 'golfinho', 'cacheada', 'ruiva', 'oculos', 'bigode-castanho', 'bigode-preto', 'olhos-mel', 'porcelana'];
 const BOT_NAMES = ['Zé Corte', 'Dona Carta', 'Rei Vermelho', 'Valete', 'Dama Fina', 'Ás do Baralho', 'Coringa', 'Tia Copas'];
 
 class Room {
@@ -127,7 +128,9 @@ class Room {
     if (this.players.length >= MAX_PLAYERS) return null;
     const used = new Set(this.players.map((p) => p.name));
     const name = BOT_NAMES.find((n) => !used.has(n)) || 'CPU ' + (this.players.length + 1);
-    const avatar = { color: AVATAR_COLORS[this.players.length % AVATAR_COLORS.length], face: '🤖' };
+    const usedChars = new Set(this.players.map((p) => p.avatar?.char));
+    const free = AVATAR_CHARS.filter((c) => !usedChars.has(c));
+    const avatar = { color: AVATAR_COLORS[this.players.length % AVATAR_COLORS.length], char: free.length ? free[crypto.randomInt(free.length)] : 'robo' };
     const p = this.makePlayer({ name, avatar, isBot: true, difficulty: Bot.DIFF[difficulty] ? difficulty : 'medio' });
     Bot.reset(p);
     this.players.push(p);
@@ -721,4 +724,4 @@ class Room {
   }
 }
 
-module.exports = { Room, MAX_PLAYERS, MIN_PLAYERS, AVATAR_COLORS, AVATAR_FACES };
+module.exports = { Room, MAX_PLAYERS, MIN_PLAYERS, AVATAR_COLORS, AVATAR_CHARS };

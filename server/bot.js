@@ -11,9 +11,9 @@ const { cardValue } = require('./cards');
 const AVG = 6.35; // valor médio de uma carta desconhecida
 
 const DIFF = {
-  facil:   { forget: 0.22, cut: [1700, 2900], wrongCut: 0.06, think: [1100, 2000], tamuAt: 10, tamuUnknown: 2, unknownKeep: 3, swapGap: 3, smartTarget: false },
-  medio:   { forget: 0.08, cut: [1000, 1800], wrongCut: 0.02, think: [800, 1500],  tamuAt: 8,  tamuUnknown: 1, unknownKeep: 4, swapGap: 2, smartTarget: true },
-  dificil: { forget: 0.0,  cut: [450, 850],   wrongCut: 0.0,  think: [600, 1100],  tamuAt: 7,  tamuUnknown: 1, unknownKeep: 5, swapGap: 1, smartTarget: true },
+  facil:   { forget: 0.22, cut: [1700, 2900], wrongCut: 0.06, think: [2000, 3200], tamuAt: 10, tamuUnknown: 2, unknownKeep: 3, swapGap: 3, smartTarget: false },
+  medio:   { forget: 0.08, cut: [1000, 1800], wrongCut: 0.02, think: [1700, 2700],  tamuAt: 8,  tamuUnknown: 1, unknownKeep: 4, swapGap: 2, smartTarget: true },
+  dificil: { forget: 0.0,  cut: [450, 850],   wrongCut: 0.0,  think: [1500, 2400],  tamuAt: 7,  tamuUnknown: 1, unknownKeep: 5, swapGap: 1, smartTarget: true },
 };
 
 const SPEED = Number(process.env.TAMU_SPEED) || 1; // só para testes

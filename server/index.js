@@ -4,7 +4,7 @@ const http = require('http');
 const crypto = require('crypto');
 const express = require('express');
 const { Server } = require('socket.io');
-const { Room, MAX_PLAYERS, AVATAR_COLORS, AVATAR_FACES } = require('./game');
+const { Room, MAX_PLAYERS, AVATAR_COLORS, AVATAR_CHARS } = require('./game');
 
 const PORT = process.env.PORT || 3000;
 const app = express();
@@ -29,7 +29,7 @@ const hashPw = (pw) => crypto.createHash('sha256').update('tamu:' + String(pw)).
 function cleanAvatar(a) {
   return {
     color: AVATAR_COLORS.includes(a?.color) ? a.color : AVATAR_COLORS[0],
-    face: AVATAR_FACES.includes(a?.face) ? a.face : AVATAR_FACES[0],
+    char: AVATAR_CHARS.includes(a?.char) ? a.char : AVATAR_CHARS[crypto.randomInt(AVATAR_CHARS.length)],
   };
 }
 function createRoom(opts) {

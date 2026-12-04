@@ -22,10 +22,11 @@
       <div class="avatar-builder">
         <div id="av-preview" class="avatar big"></div>
         <div class="av-options">
-          <div id="av-faces" class="chips"></div>
+          <div id="av-name" class="av-name"></div>
           <div id="av-colors" class="chips"></div>
         </div>
       </div>
+      <div id="av-chars" class="char-grid"></div>
       <p class="tiny muted">Em breve: crie seu personagem com foto, cartas, mesas, unhas e luvas.</p>
       <div class="btn-row">
         <button id="btn-solo" class="btn big">🃏 1 Jogador</button>
@@ -156,6 +157,11 @@
       <div class="felt"></div>
       <div id="seats"></div>
       <div id="center">
+        <div id="turn-panel" class="turn-panel hidden">
+          <div id="turn-name" class="turn-name"></div>
+          <div id="turn-stage" class="turn-stage"></div>
+          <div id="turn-sub" class="turn-sub"></div>
+        </div>
         <div class="piles">
         <div class="pile">
           <div id="deck" class="card back"></div>
@@ -169,7 +175,6 @@
         </div>
         <div id="hint" class="hint"></div>
         <div class="timer"><div id="timer-fill"></div></div>
-        <div id="last-log" class="last-log"></div>
       </div>
     </div>
 
@@ -256,6 +261,7 @@
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
+<script src="characters.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

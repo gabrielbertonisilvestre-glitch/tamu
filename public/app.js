@@ -7,7 +7,7 @@
   const RED = (c) => c && (c.suit === 'H' || c.suit === 'D');
   const VAL = (c) => (!c ? 0 : c.rank === 'A' ? 1 : c.rank === 'J' || c.rank === 'Q' ? 10 : c.rank === 'K' ? (RED(c) ? 0 : 15) : +c.rank);
   const COLORS = ['#e63946', '#f4a261', '#2a9d8f', '#457b9d', '#8338ec', '#ff006e', '#ffbe0b', '#3a86ff'];
-  const FACES = ['😀', '😎', '🤠', '🤓', '🥳', '😺', '🤖', '👑', '🦊', '🐸'];
+  const CHARS = window.TAMU_CHARS.filter((c) => !c.hidden);
   const DIFF_DESC = {
     facil: 'Reage devagar, esquece cartas e às vezes erra o corte.',
     medio: 'Reflexo razoável, memória boa e mira em quem está ganhando.',
@@ -21,7 +21,9 @@
     del(k) { try { localStorage.removeItem('tamu.' + k); } catch {} },
   };
 
-  const profile = store.get('profile', { name: '', avatar: { color: COLORS[Math.floor(Math.random() * COLORS.length)], face: FACES[0] } });
+  const profile = store.get('profile', { name: '', avatar: { color: COLORS[Math.floor(Math.random() * COLORS.length)], char: CHARS[Math.floor(Math.random() * CHARS.length)].id } });
+  // perfis antigos (carinha de emoji) ganham um personagem
+  if (!CHARS.some((c) => c.id === profile.avatar.char)) { profile.avatar.char = CHARS[Math.floor(Math.random() * CHARS.length)].id; delete profile.avatar.face; }
   let S = null;          // último estado recebido
   let clockOffset = 0;   // relógio do servidor - relógio local
   let lastHighlightsKey = '';
@@ -54,7 +56,7 @@
     const d = document.createElement('div');
     d.className = 'avatar ' + extra;
     d.style.setProperty('--av', av?.color || '#999');
-    d.textContent = av?.face || '🙂';
+    d.innerHTML = window.tamuCharSVG(av?.char || 'robo');
     return d;
   }
 
@@ -72,13 +74,16 @@
   // ---------- TELA INICIAL ----------
   function renderAvatarBuilder() {
     $('#av-preview').replaceWith(Object.assign(avatarEl(profile.avatar, 'big'), { id: 'av-preview' }));
-    $('#av-faces').innerHTML = '';
-    FACES.forEach((f) => {
+    $('#av-name').textContent = (CHARS.find((c) => c.id === profile.avatar.char) || CHARS[0]).name;
+    $('#av-chars').innerHTML = '';
+    CHARS.forEach((c) => {
       const b = document.createElement('button');
-      b.className = 'chip' + (f === profile.avatar.face ? ' on' : '');
-      b.textContent = f;
-      b.onclick = () => { profile.avatar.face = f; saveProfile(); renderAvatarBuilder(); };
-      $('#av-faces').appendChild(b);
+      b.className = 'char-btn' + (c.id === profile.avatar.char ? ' on' : '');
+      b.title = c.name;
+      b.style.setProperty('--av', profile.avatar.color);
+      b.innerHTML = window.tamuCharSVG(c.id);
+      b.onclick = () => { profile.avatar.char = c.id; saveProfile(); renderAvatarBuilder(); };
+      $('#av-chars').appendChild(b);
     });
     $('#av-colors').innerHTML = '';
     COLORS.forEach((c) => {
@@ -329,7 +334,7 @@
   function seatPos(k, n) {
     const a = ((90 + (k * 360) / n) * Math.PI) / 180;
     const portrait = window.innerWidth / window.innerHeight < 0.75;
-    return portrait ? { x: 50 + 33 * Math.cos(a), y: 47 + 33 * Math.sin(a) } : { x: 50 + 41 * Math.cos(a), y: 47 + 33 * Math.sin(a) };
+    return portrait ? { x: 50 + 33 * Math.cos(a), y: 47 + (Math.sin(a) > 0 ? 37 : 33) * Math.sin(a) } : { x: 50 + 41 * Math.cos(a), y: 47 + 33 * Math.sin(a) };
   }
 
   function renderGame() {
@@ -345,9 +350,11 @@
     // HUD
     $('#hud-round').textContent = `Rodada ${S.round}/${S.settings.rounds}`;
     $('#hud-code').textContent = S.solo ? 'Solo' : `Sala ${S.code}`;
+    renderTurnPanel();
     const [hint, mine] = hintText();
     $('#hint').textContent = hint;
     $('#hint').classList.toggle('me', !!mine);
+    $('#hint').classList.toggle('hidden', !mine || S.phase === 'peek');
 
     // assentos
     const seats = $('#seats');
@@ -381,7 +388,12 @@
           el = cardEl(rc || null, rc ? 'revealed' : '');
         }
         const hk = hlMap.get(key);
-        if (hk && (freshHl || hk === 'peek' || hk === 'target' || hk === 'wrong')) el.classList.add('hl-' + hk);
+        if (hk === 'swap') {
+          // troca: brilha durante toda a janela seguinte, com etiqueta
+          el.classList.add('hl-swap');
+          if (freshHl) el.classList.add('pop');
+          el.insertAdjacentHTML('beforeend', '<span class="swap-tag">TROCOU</span>');
+        } else if (hk && (freshHl || hk === 'peek' || hk === 'target' || hk === 'wrong')) el.classList.add('hl-' + hk);
         const a = has ? slotAction(p.id, i) : null;
         if (a) { el.classList.add(a === 'cut' ? 'cut-ready' : 'clickable'); el.onclick = () => onSlotClick(p.id, i); }
         cards.appendChild(el);
@@ -436,11 +448,49 @@
     } else hand.classList.add('hidden');
 
     // log
-    $('#last-log').textContent = S.log[S.log.length - 1] || '';
     $('#log').innerHTML = '';
     S.log.slice(-6, -1).forEach((l) => { const d = document.createElement('div'); d.textContent = l; $('#log').appendChild(d); });
 
     renderOverlays();
+  }
+
+  // painel central: de quem é a vez e em que etapa está
+  const STAGES = {
+    peek: ['MEMORIZE', 'peek'], firstDraw: ['SORTEIO', 'start'], draw: ['SACANDO', 'draw'],
+    decide: ['DECIDINDO', 'decide'], power: ['PODER', 'power'], cut: ['CORTE!', 'cut'], cutAnim: ['CORTE!', 'cut'],
+  };
+  function renderTurnPanel() {
+    const panel = $('#turn-panel');
+    const st = STAGES[S.phase];
+    if (!st) { panel.classList.add('hidden'); return; }
+    panel.classList.remove('hidden');
+    panel.className = 'turn-panel stage-' + st[1];
+    const nameBox = $('#turn-name');
+    nameBox.innerHTML = '';
+    let who = null, sub = '';
+    if (S.phase === 'peek') sub = 'Todos olhando as 2 cartas de baixo';
+    else if (S.phase === 'firstDraw') sub = 'Maior carta começa';
+    else if (S.phase === 'power') {
+      who = S.players.find((p) => p.id === S.power.actorId);
+      sub = `${cardLabel(S.power.card)} · ${powerName(S.power.card)}`;
+    } else {
+      who = S.players.find((p) => p.id === S.current);
+      if (S.phase === 'draw') sub = 'Monte ou descarte';
+      if (S.phase === 'decide') sub = S.drawn && S.drawn.from === 'discard' ? `Pegou ${cardLabel(S.drawn.card)} do descarte` : 'Trocar ou descartar';
+      if (S.phase === 'cut') sub = `Quem tiver ${S.cut.rank} corta!`;
+      if (S.phase === 'cutAnim') sub = S.log[S.log.length - 1] || '';
+    }
+    if (who) {
+      const isMe = who.id === S.me;
+      nameBox.className = 'turn-name' + (isMe ? ' me' : '');
+      nameBox.appendChild(avatarEl(who.avatar));
+      nameBox.appendChild(document.createTextNode(isMe ? 'SUA VEZ' : 'Vez de ' + who.name));
+      if (S.endTrigger) nameBox.insertAdjacentHTML('beforeend', '<span class="last-lap">ÚLTIMA VOLTA</span>');
+      nameBox.classList.remove('hidden');
+    } else nameBox.className = 'turn-name hidden';
+    const stage = $('#turn-stage');
+    if (stage.textContent !== st[0]) { stage.textContent = st[0]; stage.style.animation = 'none'; void stage.offsetWidth; stage.style.animation = ''; }
+    $('#turn-sub').textContent = sub;
   }
 
   function powerName(c) {
