@@ -1,4 +1,4 @@
-# TAMU — Corta Essa! (v0.1)
+# TAMU — Corta Essa! (v0.2)
 
 Jogo de cartas online para 2 a 6 jogadores, no navegador. Não precisa de conta: o jogador só coloca o nome.
 
@@ -45,17 +45,25 @@ test/simulate.js  partidas automáticas
 
 | Momento | Tempo | Se o tempo acabar |
 |---|---|---|
-| Espiar as 2 cartas de baixo | 8 s (botão "Pronto" encerra antes) | As cartas viram |
-| Sorteio de quem começa (só na 1ª rodada) | 3,5 s | Automático |
-| Turno, fase 1: comprar ou pedir TAMU | 10 s | Compra do monte e descarta, **sem poder** |
-| Turno, fase 2: trocar ou descartar | 15 s | Descarta a carta comprada, **sem poder** |
-| 7/8 e 9/10: escolher a carta | 8 s, e depois 3 s vendo | Perde o poder |
-| J/Q: escolher as duas cartas | 10 s | **A troca é sorteada** |
-| K preto: escolher, ver e decidir | 8 s + 8 s | Não troca |
-| Janela de corte | **3 s fixos** | Passa a vez |
-| Extrato da rodada | 15 s | Começa a próxima rodada |
+| Espiar as 2 cartas de baixo | 10 s (botão "Pronto" encerra antes) | As cartas viram |
+| Sorteio de quem começa (só na 1ª rodada) | 5,5 s | Automático |
+| Turno, fase 1: sacar ou pedir TAMU | 12 s | Compra do monte e descarta, **sem poder** |
+| Turno, fase 2: trocar ou descartar | 17 s | Descarta a carta comprada, **sem poder** |
+| 7/8 e 9/10: escolher a carta | 10 s, e depois 5 s vendo | Perde o poder |
+| J/Q: escolher as duas cartas | 12 s | **A troca é sorteada** |
+| K preto: escolher, ver e decidir | 10 s + 10 s | Não troca |
+| Janela de corte | **5 s fixos** | Passa a vez |
+| Animação de troca entre jogadores / corte certo | 3 s | — |
+| Animação de corte errado | 3,5 s | — |
+| Extrato da rodada | 17 s | Começa a próxima rodada |
 
 Ritmo **Rápido** = tempos × 0,7 · **Tranquilo** = × 1,5. A janela de corte e as animações não mudam.
+
+## Novidades da v0.2
+
+- Painel no centro da mesa com o nome de quem joga e a etapa em letras grandes e coloridas: SACANDO (azul), DECIDINDO (laranja), PODER (roxo), CORTE! (vermelho).
+- Carta trocada brilha com a etiqueta TROCOU durante toda a janela de corte seguinte (troca com a carta sacada, J/Q e K preto).
+- Todas as etapas com +2 s, e a CPU pensa cerca de 1 s a mais antes de jogar.
 
 ## Decisões de regra assumidas nesta versão
 
