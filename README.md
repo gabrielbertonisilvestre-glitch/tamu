@@ -1,4 +1,4 @@
-# TAMU — Corta Essa! (v0.2)
+# TAMU — Corta Essa! (v0.3)
 
 Jogo de cartas online para 2 a 6 jogadores, no navegador. Não precisa de conta: o jogador só coloca o nome.
 
@@ -58,6 +58,12 @@ test/simulate.js  partidas automáticas
 | Extrato da rodada | 17 s | Começa a próxima rodada |
 
 Ritmo **Rápido** = tempos × 0,7 · **Tranquilo** = × 1,5. A janela de corte e as animações não mudam.
+
+## Novidades da v0.3
+
+- 12 personagens desenhados (arquivo `public/characters.js`): Tartaruga, Tartaruguinha, Lua Preta, Dragoa, Golfinho, Cacheada, Ruiva Atleta, Óculos, Bigode, Bigodão, Olhos de Mel e Porcelana. A cor de fundo continua escolhida à parte.
+- As CPUs usam personagens livres da mesa (o robô fica só de reserva).
+- Para criar um personagem novo: adicione o desenho em `public/characters.js` e o mesmo id em `AVATAR_CHARS`, no `server/game.js`.
 
 ## Novidades da v0.2
 
